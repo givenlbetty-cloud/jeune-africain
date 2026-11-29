@@ -8,7 +8,17 @@ from django.views.decorators.cache import cache_page  # CORRECTION #9: Performan
 from django.db.models import Avg, Q, Prefetch, F, Count
 from django.db.models.functions import Coalesce  # Import correct pour Coalesce
 from django.contrib import messages
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.core.validators import validate_email
+from django.core import signing
+from django.http import Http404
 from django.utils import timezone
+from django.urls import reverse
+import logging
+import re
+import smtplib
 import json
 import uuid
 
@@ -17,6 +27,8 @@ from catalogue.models import (
     Highlight, Note, Event, PrintOrder, Article, NewsletterSubscription
 )
 from .forms import ReviewForm
+
+logger = logging.getLogger(__name__)
 
 
 # CORRECTION #9: Performance - Cache durant 5 minutes pour les vues statiques
@@ -998,15 +1010,42 @@ def redirect_old_book_url(request, book_id):
 def order_print_view(request, book_id):
     """Vue pour commander la version imprimée d'un livre."""
     book = get_object_or_404(Book, id=book_id, is_published=True)
-    
+
     full_name = request.POST.get('full_name', '').strip()
     phone = request.POST.get('phone', '').strip()
     email = request.POST.get('email', '').strip()
     city = request.POST.get('city', '').strip()
-    
-    if not all([full_name, phone, email, city]):
-        return JsonResponse({'success': False, 'error': 'Tous les champs sont obligatoires.'}, status=400)
-    
+
+    contact_method = request.POST.get('contact_method', '').strip()
+    if not full_name or not city:
+        return JsonResponse({
+            'success': False,
+            'error': 'Le nom complet et la ville sont obligatoires.',
+        }, status=400)
+    if contact_method not in dict(PrintOrder.CONTACT_METHOD_CHOICES):
+        return JsonResponse({
+            'success': False,
+            'error': 'Choisissez un canal de contact valide.',
+        }, status=400)
+    if contact_method == 'email' and not email:
+        return JsonResponse({
+            'success': False,
+            'error': 'Une adresse e-mail est nécessaire pour vous contacter par e-mail.',
+        }, status=400)
+    if contact_method == 'email':
+        try:
+            validate_email(email)
+        except ValidationError:
+            return JsonResponse({
+                'success': False,
+                'error': 'Saisissez une adresse e-mail valide.',
+            }, status=400)
+    if contact_method == 'whatsapp' and not phone:
+        return JsonResponse({
+            'success': False,
+            'error': 'Un numéro de téléphone est nécessaire pour vous contacter par WhatsApp.',
+        }, status=400)
+
     order = PrintOrder.objects.create(
         book=book,
         user=request.user if request.user.is_authenticated else None,
@@ -1014,11 +1053,53 @@ def order_print_view(request, book_id):
         phone=phone,
         email=email,
         city=city,
+        contact_method=contact_method,
     )
-    
+
+    contact_value = email if contact_method == 'email' else phone
+    preferred_contact = f"{order.get_contact_method_display()} : {contact_value}"
+    if contact_method == 'whatsapp':
+        whatsapp_number = re.sub(r'\D', '', phone)
+        if whatsapp_number:
+            preferred_contact += f"\nContacter sur WhatsApp : https://wa.me/{whatsapp_number}"
+
+    admin_url = request.build_absolute_uri(
+        reverse('admin:catalogue_printorder_change', args=[order.pk])
+    )
+    notification_body = (
+        "Nouvelle demande d'impression\n\n"
+        f"Livre : {book.title}\n"
+        f"Référence : {order.pk}\n"
+        f"Nom : {full_name}\n"
+        f"Ville : {city}\n"
+        f"Contact préféré : {preferred_contact}\n"
+        f"E-mail : {email or 'Non fourni'}\n"
+        f"Téléphone : {phone or 'Non fourni'}\n\n"
+        f"Gérer la demande : {admin_url}"
+    )
+    notification_sent = False
+    try:
+        notification_sent = bool(send_mail(
+            subject="Nouvelle demande d'impression",
+            message=notification_body,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[settings.CONTACT_EMAIL],
+            fail_silently=False,
+        ))
+        if not notification_sent:
+            logger.error("Print order %s was saved but its notification email was not sent.", order.pk)
+    except (OSError, smtplib.SMTPException):
+        logger.exception("Print order %s was saved but its notification email failed.", order.pk)
+
     return JsonResponse({
         'success': True,
-        'message': f'Votre commande pour "{book.title}" a été enregistrée. Nous vous contacterons bientôt.'
+        'message': (
+            'Votre demande a été enregistrée. Notre équipe vous contactera '
+            f'par {order.get_contact_method_display()}.'
+            if notification_sent else
+            'Votre demande a été enregistrée, mais notre équipe n’a pas reçu sa notification automatique. '
+            f'Vous pouvez aussi nous écrire à {settings.CONTACT_EMAIL}.'
+        ),
     })
 
 
@@ -1087,21 +1168,48 @@ def article_detail_view(request, slug):
 def newsletter_subscribe_view(request):
     """Inscription à la newsletter (articles et actualités)."""
     email = (request.POST.get('email') or '').strip().lower()
-    if not email or '@' not in email:
+    try:
+        validate_email(email)
+    except ValidationError:
         messages.error(request, "Veuillez saisir une adresse e-mail valide.")
-        return redirect(request.META.get('HTTP_REFERER') or '/')
+        return redirect(request.META.get('HTTP_REFERER') or reverse('catalogue:articles_list'))
 
     sub, created = NewsletterSubscription.objects.get_or_create(
         email=email,
         defaults={'is_active': True},
     )
-    if not created and not sub.is_active:
+    was_inactive = not created and not sub.is_active
+    if was_inactive:
         sub.is_active = True
         sub.unsubscribed_at = None
         sub.save(update_fields=['is_active', 'unsubscribed_at'])
 
-    if created or sub.is_active:
-        messages.success(request, "Merci ! Vous êtes inscrit(e) à la newsletter Calures.")
+    if created or was_inactive:
+        messages.success(request, "Merci ! Vous recevrez nos nouvelles publications par e-mail. Vous pourrez vous désabonner depuis chaque message.")
     else:
         messages.info(request, "Cette adresse est déjà inscrite à la newsletter.")
-    return redirect(request.META.get('HTTP_REFERER', 'catalogue:articles_list'))
+    return redirect(request.META.get('HTTP_REFERER') or reverse('catalogue:articles_list'))
+
+
+@require_http_methods(["GET", "POST"])
+def newsletter_unsubscribe_view(request, subscription_id, token):
+    """Confirm and apply a signed newsletter unsubscribe request."""
+    subscription = get_object_or_404(NewsletterSubscription, pk=subscription_id)
+    try:
+        token_subscription_id = signing.loads(token, salt="newsletter-unsubscribe")
+    except signing.BadSignature as error:
+        raise Http404 from error
+    if token_subscription_id != str(subscription.pk):
+        raise Http404
+
+    unsubscribed = False
+    if request.method == "POST" and subscription.is_active:
+        subscription.is_active = False
+        subscription.unsubscribed_at = timezone.now()
+        subscription.save(update_fields=["is_active", "unsubscribed_at"])
+        unsubscribed = True
+
+    return render(request, "newsletter/unsubscribe_confirm.html", {
+        "subscription": subscription,
+        "unsubscribed": unsubscribed or not subscription.is_active,
+    })

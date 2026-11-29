@@ -22,7 +22,8 @@ from .models import (
     BookSimilarity, UserPreference, UserRecommendation, RecommendationStatistic,
     SyncQueue, UserRecommendationFeedback,
     AudiobookMetadata, VideoMaterial, Podcast,
-    SiteConfiguration, Donateur, LienSocial, Article, NewsletterSubscription
+    SiteConfiguration, Donateur, LienSocial, Article, NewsletterSubscription,
+    NewsletterDelivery, PrintOrder
 )
 from .proxy_models import (
     AudiobookProxy, VideoProxy, PodcastProxy, 
@@ -781,3 +782,40 @@ class NewsletterSubscriptionAdmin(admin.ModelAdmin):
     list_filter = ('is_active',)
     search_fields = ('email',)
     ordering = ('-subscribed_at',)
+
+
+@admin.action(description="Relancer les envois échoués")
+def retry_failed_newsletter_deliveries(modeladmin, request, queryset):
+    from .newsletter import send_newsletter_delivery
+
+    retried = 0
+    for delivery in queryset.filter(status="failed", subscription__is_active=True):
+        if send_newsletter_delivery(delivery):
+            retried += 1
+    modeladmin.message_user(
+        request,
+        f"{retried} e-mail(s) envoyé(s) lors de la relance.",
+        level=messages.SUCCESS if retried else messages.WARNING,
+    )
+
+
+@admin.register(NewsletterDelivery)
+class NewsletterDeliveryAdmin(admin.ModelAdmin):
+    list_display = ("content_object", "subscription", "status", "sent_at", "created_at")
+    list_filter = ("status", "created_at")
+    search_fields = ("subscription__email", "error")
+    readonly_fields = ("subscription", "content_type", "object_id", "content_object", "error", "created_at", "sent_at")
+    actions = (retry_failed_newsletter_deliveries,)
+    ordering = ("-created_at",)
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(PrintOrder)
+class PrintOrderAdmin(admin.ModelAdmin):
+    list_display = ('book', 'full_name', 'city', 'contact_method', 'status', 'created_at')
+    list_filter = ('status', 'contact_method', 'created_at')
+    search_fields = ('book__title', 'full_name', 'email', 'phone', 'city')
+    readonly_fields = ('book', 'user', 'full_name', 'phone', 'email', 'city', 'contact_method', 'created_at')
+    ordering = ('-created_at',)

@@ -10,7 +10,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.http import FileResponse, HttpResponse
 from django.views.decorators.http import require_http_methods
-from django.views.generic import TemplateView, RedirectView
+from django.views.generic import TemplateView
 from catalogue.dashboard_views import (
     admin_dashboard, 
     reader_statistics, 
@@ -72,7 +72,6 @@ urlpatterns = [
     
     # Authentication (allauth for social login) - HORS i18n pour que les callbacks OAuth marchent
     path("auth/", include("allauth.urls")),
-    path("auth/google/", RedirectView.as_view(url="/auth/google/login/", permanent=False), name="google_login"),
 ]
 
 # URLs with i18n prefix (translated)

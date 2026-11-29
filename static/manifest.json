@@ -1,7 +1,7 @@
 {
-    "name": "Calures Éditions — Littérature Congolaise",
-    "short_name": "Calures",
-    "description": "Bibliothèque numérique congolaise — Lisez et téléchargez des livres africains en ligne et hors-ligne",
+    "name": "Bibliothèque Numérique Calures",
+    "short_name": "BN Calures",
+    "description": "Maison d’édition numérique et papier de Calures Éditions — publications, lecture en ligne et hors-ligne",
     "id": "/fr/",
     "start_url": "/fr/",
     "display": "standalone",
@@ -12,21 +12,21 @@
     "lang": "fr-FR",
     "icons": [
         {
-            "src": "/static/images/pwa-default-logo.svg",
-            "sizes": "any",
-            "type": "image/svg+xml",
+            "src": "/static/images/icon-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/static/images/pwa-default-logo.svg",
-            "sizes": "any",
-            "type": "image/svg+xml",
+            "src": "/static/images/icon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/static/images/pwa-default-logo.svg",
-            "sizes": "any",
-            "type": "image/svg+xml",
+            "src": "/static/images/icon-maskable.png",
+            "sizes": "192x192",
+            "type": "image/png",
             "purpose": "maskable"
         }
     ],
@@ -63,7 +63,7 @@
         {
             "name": "À propos",
             "short_name": "À propos",
-            "description": "Découvrir Calures Éditions",
+            "description": "Découvrir Bibliothèque Numérique Calures",
             "url": "/fr/apropos/",
             "icons": [
                 {

@@ -56,5 +56,5 @@ def legal_platform(request):
         "platform_domain": domain,
         "platform_url": site_url,
         "contact_email": getattr(settings, "CONTACT_EMAIL", f"contact@{domain}"),
-        "platform_legal_name": "Calures Éditions — Bibliothèque Numérique Calures (BNC)",
+        "platform_legal_name": "Bibliothèque Numérique Calures",
     }

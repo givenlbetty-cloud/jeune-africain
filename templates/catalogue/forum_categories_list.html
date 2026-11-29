@@ -1,7 +1,7 @@
 {% extends "base-premium.html" %}
 {% load i18n %}
 
-{% block title %}Forum — Calures Éditions{% endblock %}
+{% block title %}Discussions — Bibliothèque Numérique Calures{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -52,18 +52,18 @@
 {% endblock %}
 
 {% block content %}
-<!-- Hero Forum -->
+<!-- Hero Discussions -->
 <div style="position: relative; background-image: url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80'); background-size: cover; background-position: center; min-height: 80px;">
     <div style="position: absolute; inset: 0; background: linear-gradient(135deg, rgba(27,42,74,0.9) 0%, rgba(230,57,70,0.6) 100%);"></div>
     <div style="position: relative; z-index: 1; padding: 0.75rem 1rem; color: white; text-align: center;">
-        <h1 style="font-size: clamp(0.9rem, 3vw, 1.25rem); font-weight: 800; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.3);"><i class="fas fa-comments"></i> Forum</h1>
+        <h1 style="font-size: clamp(0.9rem, 3vw, 1.25rem); font-weight: 800; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.3);"><i class="fas fa-comments"></i> Discussions</h1>
     </div>
 </div>
 <div class="container mt-3">
     <div class="forum-header">
         <div>
-            <h1><i class="fas fa-comments"></i> Forum</h1>
-            <p style="font-size:0.7rem;opacity:0.9;margin:0.15rem 0 0 0;">Discutez avec la communauté</p>
+            <h1><i class="fas fa-comments"></i> Discussions</h1>
+            <p style="font-size:0.7rem;opacity:0.9;margin:0.15rem 0 0 0;">Échangez sur les livres, auteurs et publications de Calures Éditions.</p>
         </div>
         {% if user.is_authenticated %}
         <a href="{% url 'catalogue:create_forum_thread' %}" class="btn btn-light btn-sm">

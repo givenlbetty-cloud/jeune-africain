@@ -1,4 +1,7 @@
 <div class="footer-newsletter">
+    <button type="button" class="footer-newsletter-dismiss" aria-label="Masquer la barre newsletter" title="Masquer pour 30 jours">
+        <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
     <h6><i class="fas fa-envelope-open-text me-2"></i>Newsletter</h6>
     <p class="footer-newsletter-desc">Recevez nos articles et actualités par e-mail.</p>
     <form method="post" action="{% url 'catalogue:newsletter_subscribe' %}" class="footer-newsletter-form">
@@ -6,4 +9,5 @@
         <input type="email" name="email" required placeholder="Votre e-mail" class="form-control form-control-sm footer-newsletter-input" aria-label="E-mail newsletter">
         <button type="submit" class="btn btn-sm footer-newsletter-btn">S'abonner</button>
     </form>
+    <small class="footer-newsletter-consent">En vous inscrivant, vous acceptez de recevoir nos actualités. Désabonnement possible à tout moment.</small>
 </div>

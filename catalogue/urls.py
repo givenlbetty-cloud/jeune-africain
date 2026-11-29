@@ -39,6 +39,7 @@ urlpatterns = [
     # Articles / Actualités
     path('actualites/', frontend_views.articles_list_view, name='articles_list'),
     path('newsletter/inscription/', frontend_views.newsletter_subscribe_view, name='newsletter_subscribe'),
+    path('newsletter/desinscription/<uuid:subscription_id>/<str:token>/', frontend_views.newsletter_unsubscribe_view, name='newsletter_unsubscribe'),
     path('actualites/<slug:slug>/', frontend_views.article_detail_view, name='article_detail'),
     
     # Recommandations

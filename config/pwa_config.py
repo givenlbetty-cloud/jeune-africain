@@ -117,16 +117,16 @@ def manifest_view(request):
         elif getattr(site_config, "logo", None):
             pwa_logo_url = site_config.logo.url
     if not pwa_logo_url:
-        pwa_logo_url = '/static/images/pwa-default-logo.svg'
+        pwa_logo_url = '/static/images/icon-512x512.png'
 
     is_svg_logo = str(pwa_logo_url).lower().endswith('.svg')
     icon_type = 'image/svg+xml' if is_svg_logo else 'image/png'
     icon_sizes = 'any' if is_svg_logo else '512x512'
 
     manifest = {
-        'name': 'Calures Éditions — Littérature Congolaise',
-        'short_name': 'Calures',
-        'description': 'Bibliothèque numérique congolaise — Lisez et téléchargez des livres africains en ligne et hors-ligne',
+        'name': 'Bibliothèque Numérique Calures',
+        'short_name': 'BN Calures',
+        'description': 'Maison d’édition numérique et papier de Calures Éditions — publications, lecture en ligne et hors-ligne',
         'id': '/fr/',
         'start_url': '/fr/',
         'scope': '/',

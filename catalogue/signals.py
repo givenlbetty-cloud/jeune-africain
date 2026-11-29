@@ -2,10 +2,13 @@
 Signaux Django pour le modèle Catalogue.
 Gère l'extraction automatique des couvertures depuis les PDFs.
 """
+from django.db import transaction
 from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 from django.core.files.base import ContentFile
-from catalogue.models import Book
+from catalogue.models import Book, Article, Event
+from catalogue.proxy_models import EventProxy
+from catalogue.newsletter import send_publication_to_subscribers
 import os
 
 
@@ -92,6 +95,15 @@ def extract_pdf_cover_on_save(sender, instance, created, **kwargs):
 # ==================== FORUM SIGNALS ====================
 
 from catalogue.models import Comment, Vote, Discussion
+
+
+@receiver(post_save, sender=Article)
+@receiver(post_save, sender=Event)
+@receiver(post_save, sender=EventProxy)
+def send_newsletter_for_published_content(sender, instance, **kwargs):
+    """Notify subscribers when an article or event is published."""
+    if instance.is_published:
+        transaction.on_commit(lambda: send_publication_to_subscribers(instance))
 
 @receiver(post_save, sender=Comment)
 def update_discussion_on_comment_save(sender, instance, created, **kwargs):

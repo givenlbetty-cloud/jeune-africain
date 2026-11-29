@@ -115,7 +115,7 @@ class PWAInstallManager {
     handleAppInstalled() {
         console.log('[PWA] App successfully installed!');
         this.hideInstallPrompt();
-        this.showSuccessMessage('App installed with success! You can now use it offline.');
+        this.showSuccessMessage('Bibliothèque Numérique Calures est installée. Vous pouvez maintenant l’utiliser hors ligne.');
     }
 
     /**
@@ -167,7 +167,7 @@ class PWAInstallManager {
         if (this.isDesktop) {
             this.manualGuideType = 'desktop';
             if (helperText) {
-                helperText.textContent = "Sur Windows: ouvrez ce site dans Edge ou Chrome puis utilisez l'icône Installer dans la barre d'adresse.";
+                helperText.textContent = "Sur Windows : ouvrez ce site dans Edge ou Chrome puis utilisez l’icône Installer dans la barre d’adresse.";
             }
             installButton.innerHTML = '<i class="fas fa-desktop me-2"></i>Guide Windows';
             return;
@@ -186,7 +186,7 @@ class PWAInstallManager {
             return;
         }
         if (this.manualGuideType === 'desktop') {
-            alert("Windows (Edge/Chrome): 1) Ouvrez le menu navigateur 2) Cliquez 'Installer Calures' / 'Applications > Installer ce site comme application' 3) Validez Installer.");
+            alert("Windows (Edge/Chrome) : 1) Ouvrez le menu navigateur 2) Cliquez « Installer Bibliothèque Numérique Calures » / « Applications > Installer ce site comme application » 3) Validez Installer.");
             return;
         }
         if (this.manualGuideType === 'android') {
@@ -362,7 +362,7 @@ function showUpdatePrompt() {
     alert.style.zIndex = '9999';
     alert.innerHTML = `
         <i class="fas fa-sync"></i> 
-        <strong>Update Available!</strong> A new version of BNC is available.
+        <strong>Mise à jour disponible !</strong> Une nouvelle version de Bibliothèque Numérique Calures est disponible.
         <button class="btn btn-sm btn-primary ms-2" onclick="location.reload()">
             Update Now
         </button>

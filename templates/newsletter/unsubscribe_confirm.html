@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Désabonnement — Bibliothèque Numérique Calures</title>
+</head>
+<body style="margin:0;background:#f4f6f9;color:#1b2a4a;font-family:Arial,sans-serif;">
+    <main style="max-width:620px;margin:12vh auto;padding:24px;background:#fff;border-radius:12px;text-align:center;">
+        {% if unsubscribed %}
+        <h1 style="font-size:24px;">Désabonnement confirmé</h1>
+        <p>{{ subscription.email }} ne recevra plus nos e-mails d’actualités.</p>
+        {% else %}
+        <h1 style="font-size:24px;">Se désabonner de la newsletter</h1>
+        <p>Confirmez l’arrêt des e-mails d’actualités envoyés à {{ subscription.email }}.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" style="padding:12px 18px;background:#e63946;color:#fff;border:0;border-radius:6px;font-weight:700;cursor:pointer;">
+                Confirmer le désabonnement
+            </button>
+        </form>
+        {% endif %}
+    </main>
+</body>
+</html>

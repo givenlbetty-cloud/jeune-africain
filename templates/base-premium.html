@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>{% block title %}Calures Éditions — Littérature Congolaise en Ligne{% endblock %}</title>
+    <title>{% block title %}Bibliothèque Numérique Calures — Littérature Congolaise en Ligne{% endblock %}</title>
     {% block extra_meta %}{% endblock %}
     <meta name="theme-color" content="#8b5cf6">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Calures">
+    <meta name="apple-mobile-web-app-title" content="Bibliothèque Numérique Calures">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <!-- PWA Manifest -->
     <link rel="manifest" href="/pwa/manifest.json">
@@ -330,6 +330,7 @@
         .footer-newsletter-input { flex: 1 1 160px; min-width: 0; border-radius: 8px; border: none; }
         .footer-newsletter-btn { background: #E63946; color: #fff; font-weight: 700; border-radius: 8px; white-space: nowrap; border: none; }
         .footer-newsletter-btn:hover { background: #cf2f3b; color: #fff; }
+        .footer-newsletter-consent { display: block; margin-top: 0.45rem; font-size: 0.68rem; opacity: 0.7; line-height: 1.4; }
         .footer-newsletter-mobile {
             display: none;
             position: fixed;
@@ -345,11 +346,21 @@
         }
         [data-bs-theme="dark"] .footer-desktop { background: #0d1117; }
         [data-bs-theme="dark"] .footer-newsletter-mobile { background: #0d1117; }
+        .footer-newsletter-dismiss { display: none; }
         @media (max-width: 767.98px) {
             .footer-desktop { display: none; }
             .footer-newsletter-mobile { display: block; }
+            .footer-newsletter-mobile[hidden] { display: none !important; }
             .footer-newsletter-mobile .footer-newsletter-desc { display: none; }
             .footer-newsletter-mobile .footer-newsletter h6 { margin-bottom: 0.35rem; font-size: 0.85rem; }
+            .footer-newsletter-mobile .footer-newsletter-consent { font-size: 0.62rem; }
+            .footer-newsletter-mobile .footer-newsletter { position: relative; padding-right: 1.75rem; }
+            .footer-newsletter-mobile .footer-newsletter-dismiss {
+                display: inline-flex; align-items: center; justify-content: center;
+                position: absolute; top: -0.3rem; right: -0.45rem;
+                width: 1.6rem; height: 1.6rem; border: 0; border-radius: 50%;
+                background: rgba(255,255,255,0.12); color: inherit; cursor: pointer;
+            }
         }
 
         /* ============================================
@@ -488,13 +499,14 @@
 
     <!-- PWA Install Prompt -->
     <script src="{% static 'js/pwa-install.js' %}" defer></script>
+    <script src="{% static 'js/newsletter-bar.js' %}" defer></script>
 </head>
 <body>
     <!-- Navbar — Desktop: liens horizontaux / Mobile: burger -->
     <nav class="navbar navbar-expand-md navbar-premium">
         <div class="container">
             <a class="navbar-brand" href="{% url 'home' %}">
-                <div class="navbar-brand-logo"><i class="fas fa-book-open"></i> Calures</div>
+                <div class="navbar-brand-logo"><i class="fas fa-book-open"></i> Bibliothèque Numérique Calures</div>
             </a>
             <!-- Dark mode + burger toujours visibles sur mobile -->
             <div class="d-flex align-items-center d-md-none gap-1">
@@ -540,7 +552,7 @@
                         <a class="nav-link" href="{% url 'catalogue:articles_list' %}"><i class="fas fa-newspaper"></i> Actualité</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'catalogue:forum_home' %}"><i class="fas fa-comments"></i> Forum</a>
+                        <a class="nav-link" href="{% url 'catalogue:forum_home' %}"><i class="fas fa-comments"></i> Discussions</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'about' %}"><i class="fas fa-info-circle"></i> À propos</a>
@@ -599,8 +611,8 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-4 mb-3 mb-md-0">
-                    <h6><i class="fas fa-book me-2"></i>Calures Éditions</h6>
-                    <p class="footer-desc">Calures Éditions — maison d’édition numérique. Littérature congolaise et africaine en ligne.</p>
+                    <h6><i class="fas fa-book me-2"></i>Bibliothèque Numérique Calures</h6>
+                    <p class="footer-desc">Maison d’édition numérique et papier, proposant des publications numériques et papier sur plusieurs supports pour la RDC et l’Afrique.</p>
                 </div>
                 <div class="col-md-4 mb-3 mb-md-0">
                     <h6><i class="fas fa-link me-2"></i>Liens</h6>

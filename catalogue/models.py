@@ -4,6 +4,8 @@ Incluent Library, Book, Author, ReadingSession, Payment, etc.
 """
 
 from django.db import models
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator, URLValidator, EmailValidator
 from django.utils.translation import gettext_lazy as _
@@ -2550,6 +2552,11 @@ class SiteConfiguration(models.Model):
 
 class PrintOrder(models.Model):
     """Commande de version imprimée d'un livre."""
+
+    CONTACT_METHOD_CHOICES = [
+        ('email', _('E-mail')),
+        ('whatsapp', _('WhatsApp')),
+    ]
     
     STATUS_CHOICES = [
         ('pending', _('En attente')),
@@ -2566,9 +2573,15 @@ class PrintOrder(models.Model):
         null=True, blank=True, related_name='print_orders'
     )
     full_name = models.CharField(_("Nom complet"), max_length=255)
-    phone = models.CharField(_("Téléphone"), max_length=30)
-    email = models.EmailField(_("Email"))
+    phone = models.CharField(_("Téléphone"), max_length=30, blank=True)
+    email = models.EmailField(_("Email"), blank=True)
     city = models.CharField(_("Ville"), max_length=100)
+    contact_method = models.CharField(
+        _("Canal de contact préféré"),
+        max_length=20,
+        choices=CONTACT_METHOD_CHOICES,
+        default='email',
+    )
     status = models.CharField(
         _("Statut"), max_length=20,
         choices=STATUS_CHOICES, default='pending'
@@ -2751,6 +2764,44 @@ class NewsletterSubscription(models.Model):
 
     def __str__(self):
         return self.email
+
+
+class NewsletterDelivery(models.Model):
+    """Track newsletter delivery for each published article or event."""
+
+    STATUS_CHOICES = [
+        ("pending", _("En attente")),
+        ("sent", _("Envoyé")),
+        ("failed", _("Échec")),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    subscription = models.ForeignKey(
+        NewsletterSubscription,
+        on_delete=models.CASCADE,
+        related_name="deliveries",
+    )
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.UUIDField()
+    content_object = GenericForeignKey("content_type", "object_id")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
+    error = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("Envoi de newsletter")
+        verbose_name_plural = _("Envois de newsletter")
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["subscription", "content_type", "object_id"],
+                name="unique_newsletter_delivery_per_content",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.subscription.email} — {self.content_object}"
 
 
 class Article(models.Model):

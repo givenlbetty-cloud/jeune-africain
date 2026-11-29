@@ -1,0 +1,10 @@
+{{ site_name }}
+
+{{ title }}
+
+{{ excerpt }}
+
+Lire la publication : {{ publication_url }}
+
+Vous recevez cet e-mail car vous êtes inscrit(e) à la newsletter de {{ site_name }}.
+Pour vous désabonner : {{ unsubscribe_url }}

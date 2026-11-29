@@ -1198,7 +1198,7 @@ async function saveForOffline(id, url) {
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
             <div class="modal-body" style="padding:1rem;">
-                <p style="font-size:0.8rem; color:var(--text-light); margin-bottom:0.75rem;">Commandez <strong>{{ book.title }}</strong> en version imprimée.</p>
+                <p style="font-size:0.8rem; color:var(--text-light); margin-bottom:0.75rem;">Demandez l’impression de <strong>{{ book.title }}</strong>. Notre équipe vous confirmera le prix et les modalités de livraison.</p>
                 <form id="printOrderForm">
                     {% csrf_token %}
                     <div class="mb-2">
@@ -1206,12 +1206,19 @@ async function saveForOffline(id, url) {
                         <input type="text" name="full_name" class="form-control form-control-sm" required placeholder="Votre nom" style="font-size:0.8rem;">
                     </div>
                     <div class="mb-2">
-                        <label style="font-size:0.75rem; font-weight:600; margin-bottom:0.2rem; display:block;">Téléphone *</label>
-                        <input type="tel" name="phone" class="form-control form-control-sm" required placeholder="+243 8XX XXX XXX" style="font-size:0.8rem;">
+                        <label for="printContactMethod" style="font-size:0.75rem; font-weight:600; margin-bottom:0.2rem; display:block;">Comment souhaitez-vous être contacté ? *</label>
+                        <select name="contact_method" id="printContactMethod" class="form-select form-select-sm" required style="font-size:0.8rem;">
+                            <option value="email">Par e-mail</option>
+                            <option value="whatsapp">Par WhatsApp</option>
+                        </select>
                     </div>
-                    <div class="mb-2">
+                    <div class="mb-2" id="printPhoneField" style="display:none;">
+                        <label style="font-size:0.75rem; font-weight:600; margin-bottom:0.2rem; display:block;">Téléphone *</label>
+                        <input type="tel" name="phone" id="printPhone" class="form-control form-control-sm" placeholder="+243 8XX XXX XXX" style="font-size:0.8rem;" autocomplete="tel">
+                    </div>
+                    <div class="mb-2" id="printEmailField">
                         <label style="font-size:0.75rem; font-weight:600; margin-bottom:0.2rem; display:block;">Email *</label>
-                        <input type="email" name="email" class="form-control form-control-sm" required placeholder="votre@email.com" style="font-size:0.8rem;">
+                        <input type="email" name="email" id="printEmail" class="form-control form-control-sm" required placeholder="votre@email.com" style="font-size:0.8rem;" autocomplete="email">
                     </div>
                     <div class="mb-3">
                         <label style="font-size:0.75rem; font-weight:600; margin-bottom:0.2rem; display:block;">Ville *</label>
@@ -1227,15 +1234,34 @@ async function saveForOffline(id, url) {
     </div>
 </div>
 <script>
+var printContactMethod=document.getElementById('printContactMethod');
+var printPhoneField=document.getElementById('printPhoneField');
+var printEmailField=document.getElementById('printEmailField');
+var printPhone=document.getElementById('printPhone');
+var printEmail=document.getElementById('printEmail');
+function updatePrintContactFields(){
+    var useWhatsApp=printContactMethod.value==='whatsapp';
+    printPhoneField.style.display=useWhatsApp?'block':'none';
+    printEmailField.style.display=useWhatsApp?'none':'block';
+    printPhone.required=useWhatsApp;
+    printPhone.disabled=!useWhatsApp;
+    printEmail.required=!useWhatsApp;
+    printEmail.disabled=useWhatsApp;
+}
+printContactMethod.addEventListener('change',updatePrintContactFields);
+updatePrintContactFields();
+
 document.getElementById('printOrderForm').addEventListener('submit',function(e){
     e.preventDefault();var f=this,b=document.getElementById('printOrderSubmitBtn'),r=document.getElementById('printOrderResult');
     b.disabled=true;b.innerHTML='<i class="fas fa-spinner fa-spin"></i> Envoi...';
     var fd=new FormData(f);
     fetch("{% url 'catalogue:order_print' book_id=book.pk %}",{method:'POST',headers:{'X-CSRFToken':fd.get('csrfmiddlewaretoken')},body:fd})
-    .then(function(x){return x.json();}).then(function(d){
-        if(d.success){f.style.display='none';r.style.display='block';r.style.background='rgba(16,185,129,0.1)';r.style.color='#10B981';r.innerHTML='<i class="fas fa-check-circle" style="font-size:1.5rem;display:block;margin-bottom:0.4rem;"></i><strong>'+d.message+'</strong>';}
-        else{r.style.display='block';r.style.background='rgba(239,68,68,0.1)';r.style.color='#EF4444';r.innerHTML='<i class="fas fa-exclamation-circle"></i> '+d.error;b.disabled=false;b.innerHTML='<i class="fas fa-paper-plane"></i> Envoyer';}
-    }).catch(function(){r.style.display='block';r.style.background='rgba(239,68,68,0.1)';r.style.color='#EF4444';r.innerHTML='Erreur réseau.';b.disabled=false;b.innerHTML='<i class="fas fa-paper-plane"></i> Envoyer';});
+    .then(function(x){return x.json().then(function(d){return {ok:x.ok,data:d};});}).then(function(response){
+        var d=response.data;
+        r.style.display='block';
+        if(response.ok&&d.success){f.style.display='none';r.style.background='rgba(16,185,129,0.1)';r.style.color='#10B981';r.innerHTML='<i class="fas fa-check-circle" style="font-size:1.5rem;display:block;margin-bottom:0.4rem;"></i>';var msg=document.createElement('strong');msg.textContent=d.message;r.appendChild(msg);}
+        else{r.style.background='rgba(239,68,68,0.1)';r.style.color='#EF4444';r.textContent=d.error||'Impossible d’enregistrer la demande.';b.disabled=false;b.innerHTML='<i class="fas fa-paper-plane"></i> Envoyer la demande';}
+    }).catch(function(){r.style.display='block';r.style.background='rgba(239,68,68,0.1)';r.style.color='#EF4444';r.textContent='Erreur réseau. Votre demande n’a pas pu être confirmée.';b.disabled=false;b.innerHTML='<i class="fas fa-paper-plane"></i> Envoyer la demande';});
 });
 </script>
 {% endblock %}
