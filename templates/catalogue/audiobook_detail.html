@@ -27,7 +27,7 @@
                 <div class="col-md-6">
                     <p><strong>Durée:</strong> {{ audiobook.duration_hours|floatformat:1 }} h</p>
                     <p><strong>Narrateur:</strong> {{ audiobook.narrator|default:"—" }}</p>
-                    <p><strong>Prix:</strong> {% if book.is_paid %}{{ audiobook.get_display_price|floatformat:0 }} FC{% else %}Gratuit{% endif %}</p>
+                    <p><strong>Prix:</strong> {% if book.is_paid %}{{ audiobook.get_display_price|floatformat:0 }} CDF{% else %}Gratuit{% endif %}</p>
                 </div>
                 <div class="col-md-6">
                     <p><strong>Format:</strong> {{ audiobook.file_format|default:"—" }}</p>

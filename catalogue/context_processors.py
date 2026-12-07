@@ -3,9 +3,15 @@ from django.db.models.functions import Coalesce
 from .models import SiteConfiguration, Book, Category, LienSocial
 
 
+def _site_configuration_for_request(request):
+    if not hasattr(request, "_site_configuration"):
+        request._site_configuration = SiteConfiguration.load()
+    return request._site_configuration
+
+
 def site_configuration(request):
     return {
-        'site_config': SiteConfiguration.load()
+        'site_config': _site_configuration_for_request(request)
     }
 
 
@@ -50,11 +56,17 @@ def social_links(request):
 def legal_platform(request):
     """Informations légales communes (domaine, contact, description BNC)."""
     from django.conf import settings
-    domain = getattr(settings, "PLATFORM_DOMAIN", "calures.com")
+    config = _site_configuration_for_request(request)
+    domain = getattr(settings, "PLATFORM_DOMAIN", "bncalures.org")
     site_url = getattr(settings, "SITE_URL", "http://localhost:8000").rstrip("/")
     return {
         "platform_domain": domain,
         "platform_url": site_url,
-        "contact_email": getattr(settings, "CONTACT_EMAIL", f"contact@{domain}"),
-        "platform_legal_name": "Bibliothèque Numérique Calures",
+        "contact_email": config.public_contact_email or settings.CONTACT_EMAIL,
+        "platform_legal_name": config.legal_entity_name,
+        "legal_entity_form": config.legal_entity_form,
+        "legal_registered_office": config.registered_office,
+        "legal_registration_numbers": config.registration_numbers,
+        "publication_director": config.publication_director,
+        "privacy_retention_policy": config.privacy_retention_policy,
     }

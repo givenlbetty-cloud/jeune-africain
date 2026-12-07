@@ -32,9 +32,15 @@ services:
       - key: CUSTOM_DOMAIN
         sync: false
       - key: ALLOWED_HOSTS
-        value: "bnc.calures.org,www.calures.org,calures.org"
+        value: "bncalures.org,www.calures.org,calures.org"
       - key: SITE_URL
-        sync: false
+        value: "https://bncalures.org"
+      - key: PLATFORM_DOMAIN
+        value: "bncalures.org"
+      - key: ADMIN_NOTIFICATION_EMAIL
+        value: "calureseditions@gmail.com"
+      - key: MONEROO_CURRENCY
+        value: "CDF"
       # Pont editorial CALURES : le jeton est renseigne uniquement dans Render.
       - key: CALURES_BRIDGE_URL
         value: "https://calures-editions.vercel.app/integrations/bnc/articles/"

@@ -10,7 +10,6 @@ from django.db.models.functions import Coalesce  # Import correct pour Coalesce
 from django.contrib import messages
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.core import signing
 from django.http import Http404
@@ -18,15 +17,15 @@ from django.utils import timezone
 from django.urls import reverse
 import logging
 import re
-import smtplib
 import json
 import uuid
 
 from catalogue.models import (
     Book, ReadingSession, Payment, Author, Favorite, Review,
-    Highlight, Note, Event, PrintOrder, Article, NewsletterSubscription
+    Highlight, Note, Event, PrintOrder, Article, NewsletterSubscription, SiteConfiguration
 )
 from .forms import ReviewForm
+from catalogue.notifications import send_admin_notification
 
 logger = logging.getLogger(__name__)
 
@@ -1077,20 +1076,19 @@ def order_print_view(request, book_id):
         f"Téléphone : {phone or 'Non fourni'}\n\n"
         f"Gérer la demande : {admin_url}"
     )
-    notification_sent = False
-    try:
-        notification_sent = bool(send_mail(
-            subject="Nouvelle demande d'impression",
-            message=notification_body,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[settings.CONTACT_EMAIL],
-            fail_silently=False,
-        ))
-        if not notification_sent:
-            logger.error("Print order %s was saved but its notification email was not sent.", order.pk)
-    except (OSError, smtplib.SMTPException):
-        logger.exception("Print order %s was saved but its notification email failed.", order.pk)
+    notification_sent = send_admin_notification(
+        "Nouvelle demande d'impression",
+        notification_body,
+    )
+    if not notification_sent:
+        logger.error("Print order %s was saved but its notification email was not sent.", order.pk)
 
+    public_contact_email = (
+        SiteConfiguration.objects.filter(pk=1)
+        .values_list("public_contact_email", flat=True)
+        .first()
+        or settings.CONTACT_EMAIL
+    )
     return JsonResponse({
         'success': True,
         'message': (
@@ -1098,7 +1096,7 @@ def order_print_view(request, book_id):
             f'par {order.get_contact_method_display()}.'
             if notification_sent else
             'Votre demande a été enregistrée, mais notre équipe n’a pas reçu sa notification automatique. '
-            f'Vous pouvez aussi nous écrire à {settings.CONTACT_EMAIL}.'
+            f'Vous pouvez aussi nous écrire à {public_contact_email}.'
         ),
     })
 
@@ -1185,6 +1183,10 @@ def newsletter_subscribe_view(request):
         sub.save(update_fields=['is_active', 'unsubscribed_at'])
 
     if created or was_inactive:
+        send_admin_notification(
+            "Nouvelle inscription à la newsletter",
+            f"Adresse inscrite : {sub.email}\nDate : {sub.subscribed_at:%Y-%m-%d %H:%M}",
+        )
         messages.success(request, "Merci ! Vous recevrez nos nouvelles publications par e-mail. Vous pourrez vous désabonner depuis chaque message.")
     else:
         messages.info(request, "Cette adresse est déjà inscrite à la newsletter.")

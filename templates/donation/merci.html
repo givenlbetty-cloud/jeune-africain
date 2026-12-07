@@ -31,7 +31,7 @@
                     {% if donateur %}
                     <p class="mb-1">
                         <strong>{{ donateur.nom }}</strong>
-                        {% if donateur.montant %} — {{ donateur.montant|floatformat:0 }} FC{% endif %}
+                        {% if donateur.montant %} — {{ donateur.montant|floatformat:0 }} CDF{% endif %}
                     </p>
                     {% if donateur.message %}
                     <p class="fst-italic">« {{ donateur.message }} »</p>

@@ -6,7 +6,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 import catalogue.admin  # noqa: F401
-from catalogue.models import Book, PrintOrder
+from catalogue.models import Book, PrintOrder, SiteConfiguration
 
 
 @override_settings(
@@ -17,6 +17,7 @@ from catalogue.models import Book, PrintOrder
 )
 class PrintOrderTests(TestCase):
     def setUp(self):
+        SiteConfiguration.objects.create(admin_notification_email="orders@example.com")
         self.book = Book.objects.create(
             title="Livre de test",
             isbn="9780000000001",

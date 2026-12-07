@@ -3,7 +3,7 @@ from django.core import signing
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from catalogue.models import Article, Event, NewsletterDelivery, NewsletterSubscription
+from catalogue.models import Article, Event, NewsletterDelivery, NewsletterSubscription, SiteConfiguration
 
 
 @override_settings(
@@ -14,6 +14,7 @@ from catalogue.models import Article, Event, NewsletterDelivery, NewsletterSubsc
 )
 class NewsletterTests(TestCase):
     def setUp(self):
+        SiteConfiguration.objects.create(admin_notification_email="admin@example.com")
         self.subscription = NewsletterSubscription.objects.create(email="reader@example.com")
 
     def test_published_article_is_emailed_once_with_unsubscribe_link(self):
@@ -93,6 +94,9 @@ class NewsletterTests(TestCase):
         response = self.client.post(url, {"email": " READER@example.com "})
 
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["admin@example.com"])
+        self.assertIn("reader@example.com", mail.outbox[0].body)
         self.subscription.refresh_from_db()
         self.assertTrue(self.subscription.is_active)
         self.assertIsNone(self.subscription.unsubscribed_at)

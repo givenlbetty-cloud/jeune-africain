@@ -3,13 +3,44 @@ Signaux Django pour le modèle Catalogue.
 Gère l'extraction automatique des couvertures depuis les PDFs.
 """
 from django.db import transaction
-from django.db.models.signals import post_save, post_delete
+from django.db.models.signals import post_save, post_delete, pre_save
 from django.dispatch import receiver
 from django.core.files.base import ContentFile
-from catalogue.models import Book, Article, Event
+from catalogue.models import Book, Article, Event, Payment
 from catalogue.proxy_models import EventProxy
 from catalogue.newsletter import send_publication_to_subscribers
+from catalogue.notifications import send_admin_notification
 import os
+
+
+@receiver(pre_save, sender=Payment)
+def remember_previous_payment_status(sender, instance, **kwargs):
+    if instance.pk:
+        instance._previous_status = (
+            sender.objects.filter(pk=instance.pk).values_list("status", flat=True).first()
+        )
+    else:
+        instance._previous_status = None
+
+
+@receiver(post_save, sender=Payment)
+def notify_admin_about_payment(sender, instance, created, **kwargs):
+    previous_status = getattr(instance, "_previous_status", None)
+    if not created and previous_status == instance.status:
+        return
+
+    subject = f"Paiement {instance.get_status_display()}"
+    message = (
+        f"Référence : {instance.transaction_id}\n"
+        f"Client : {instance.user.email}\n"
+        f"Livre : {instance.book.title}\n"
+        f"Montant : {instance.amount} {instance.currency}\n"
+        f"Statut : {instance.get_status_display()}\n"
+        f"Date : {instance.created_at:%Y-%m-%d %H:%M}"
+    )
+    transaction.on_commit(
+        lambda: send_admin_notification(subject, message)
+    )
 
 
 @receiver(post_save, sender=Book)

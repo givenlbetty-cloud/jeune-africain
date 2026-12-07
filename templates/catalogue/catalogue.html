@@ -78,10 +78,10 @@
                         {% if book.is_paid %}
                         <div class="book-price-overlay">
                             {% if book.has_active_discount %}
-                                <span class="price-original-sm">{{ book.price|floatformat:0 }} FC</span>
+                                <span class="price-original-sm">{{ book.price|floatformat:0 }} CDF</span>
                             {% endif %}
                             {% if book.price > 0 %}
-                                <span class="price-final">{{ book.get_final_price|floatformat:0 }} FC</span>
+                                <span class="price-final">{{ book.get_final_price|floatformat:0 }} CDF</span>
                             {% else %}
                                 <span class="price-final">Payant</span>
                             {% endif %}

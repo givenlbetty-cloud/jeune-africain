@@ -757,7 +757,7 @@
                     </a>
                     {% endif %}
                     <a href="{% url 'catalogue:initiate_payment' book_id=book.pk %}" class="bd-btn-read" style="background: linear-gradient(135deg, #1B2A4A, #2d4470);">
-                        <i class="fas fa-shopping-cart"></i> {{ book.get_final_price|floatformat:0 }} FC
+                        <i class="fas fa-shopping-cart"></i> {{ book.get_final_price|floatformat:0 }} CDF
                     </a>
                 {% endif %}
 
@@ -777,7 +777,7 @@
             <div class="bd-sidebar-mobile">
                 {% if book.publication_date %}<span class="bd-meta-badge">{{ book.publication_date|date:"d M Y" }}</span>{% endif %}
                 {% if book.language %}<span class="bd-meta-badge">{{ book.get_language_display }}</span>{% endif %}
-                {% if not book.is_paid %}<span class="bd-meta-badge free">Gratuit</span>{% else %}<span class="bd-meta-badge">{{ book.get_final_price|floatformat:0 }} FC</span>{% endif %}
+                {% if not book.is_paid %}<span class="bd-meta-badge free">Gratuit</span>{% else %}<span class="bd-meta-badge">{{ book.get_final_price|floatformat:0 }} CDF</span>{% endif %}
                 <span class="bd-meta-badge"><i class="fas fa-eye" style="font-size:0.6rem; margin-right:0.2rem;"></i> {{ book.reads_count|default:0 }}</span>
             </div>
 
@@ -916,7 +916,7 @@
                 {% if not book.is_paid %}
                     <span class="bd-meta-badge free">Gratuit</span>
                 {% else %}
-                    <span class="bd-meta-badge">{{ book.get_final_price|floatformat:0 }} FC</span>
+                    <span class="bd-meta-badge">{{ book.get_final_price|floatformat:0 }} CDF</span>
                 {% endif %}
             </div>
             <div class="bd-meta-item">

@@ -38,8 +38,9 @@
 <div class="legal-content">
     <h2>1. Éditeur du site</h2>
     <div class="info-card">
-        <p><strong>Bibliothèque Numérique Calures — Calures Éditions</strong><br>
-        République démocratique du Congo (RDC)<br>
+        <p><strong>{{ platform_legal_name }}</strong>{% if legal_entity_form %} — {{ legal_entity_form }}{% endif %}<br>
+        {{ legal_registered_office|linebreaksbr }}<br>
+        {% if legal_registration_numbers %}Références : <strong>{{ legal_registration_numbers }}</strong><br>{% endif %}
         E-mail : <strong>{{ contact_email }}</strong><br>
         Site : <strong>{{ platform_domain }}</strong></p>
     </div>
@@ -48,7 +49,7 @@
     {% include 'legal/_platform_description.html' %}
 
     <h2>3. Directeur de la publication</h2>
-    <p>Le directeur de la publication est le représentant légal de Calures Éditions.</p>
+    <p>{{ publication_director }}.</p>
 
     <h2>4. Hébergement</h2>
     <div class="info-card">

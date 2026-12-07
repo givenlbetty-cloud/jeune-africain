@@ -344,11 +344,19 @@ def payment_history_view(request):
     """Vue de l'historique des paiements."""
     payments = Payment.objects.filter(user=request.user).select_related('book').order_by('-created_at')
     
-    total_spent = sum(p.amount for p in payments if p.status == 'COMPLETED')
+    totals_by_currency = {}
+    for payment in payments:
+        if payment.status.lower() != 'completed':
+            continue
+        currency = payment.currency.upper()
+        totals_by_currency[currency] = totals_by_currency.get(currency, 0) + payment.amount
     
     context = {
         'payments': payments,
-        'total_spent': total_spent,
+        'total_spent_by_currency': [
+            {"currency": currency, "amount": amount}
+            for currency, amount in sorted(totals_by_currency.items())
+        ],
     }
     return render(request, 'user/payments.html', context)
 

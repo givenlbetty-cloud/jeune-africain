@@ -1912,7 +1912,7 @@ class AudiobookMetadata(models.Model):
         blank=True
     )
     price = models.DecimalField(
-        _("Prix audio (FCFA)"),
+        _("Prix audio (CDF)"),
         max_digits=8,
         decimal_places=2,
         null=True,
@@ -2473,6 +2473,48 @@ class UserRecommendationFeedback(models.Model):
 class SiteConfiguration(models.Model):
     """Configuration globale du site (Logo, Nom)."""
     site_name = models.CharField(max_length=255, default="Bibliothèque Numérique Calures")
+    legal_entity_name = models.CharField(
+        _("Nom légal de l'éditeur"),
+        max_length=255,
+        default="Calures Éditions",
+    )
+    legal_entity_form = models.CharField(
+        _("Forme juridique"),
+        max_length=100,
+        blank=True,
+        default="",
+    )
+    registered_office = models.TextField(
+        _("Siège social"),
+        default="9FHJ+PQ2 Avenue Lwika-Calures, Lubumbashi, Haut-Katanga, RDC",
+    )
+    registration_numbers = models.TextField(
+        _("Références d'enregistrement"),
+        blank=True,
+        default="",
+        help_text="Laissez vide jusqu'à confirmation des numéros officiels.",
+    )
+    privacy_retention_policy = models.TextField(
+        _("Durées de conservation des données"),
+        default=(
+            "Les données sont conservées pendant la durée nécessaire à la fourniture "
+            "du service et au respect des obligations légales applicables."
+        ),
+        help_text="Précisez les durées réelles de conservation par catégorie de données.",
+    )
+    publication_director = models.CharField(
+        _("Responsable de publication"),
+        max_length=255,
+        default="Responsable de la publication",
+    )
+    public_contact_email = models.EmailField(
+        _("E-mail public de contact"),
+        default="calureseditions@gmail.com",
+    )
+    admin_notification_email = models.EmailField(
+        _("E-mail des alertes administratives"),
+        default="calureseditions@gmail.com",
+    )
     logo = models.ImageField(upload_to='site_branding/', blank=True, null=True, help_text="Téléversez le logo du site ici.")
     pwa_logo = models.ImageField(
         upload_to='site_branding/',
@@ -2546,8 +2588,8 @@ class SiteConfiguration(models.Model):
         return "Configuration du Site"
     
     class Meta:
-        verbose_name = "Personnalisation du Site"
-        verbose_name_plural = "Personnalisation du Site"
+        verbose_name = _("Identité légale et paramètres du site")
+        verbose_name_plural = _("Identité légale et paramètres du site")
 
 
 class PrintOrder(models.Model):
@@ -2615,7 +2657,7 @@ class Donateur(models.Model):
         help_text="Numéro de téléphone ou email du donateur"
     )
     message = models.CharField(_("Message (optionnel)"), max_length=300, blank=True)
-    montant = models.DecimalField(_("Montant (FC)"), max_digits=12, decimal_places=2, null=True, blank=True)
+    montant = models.DecimalField(_("Montant (CDF)"), max_digits=12, decimal_places=2, null=True, blank=True)
     
     # Paiement Moneroo
     transaction_id = models.CharField(

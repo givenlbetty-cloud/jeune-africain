@@ -75,7 +75,7 @@ if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
 for _host in os.environ.get("ALLOWED_HOSTS", "").split(","):
     _register_host(_host)
 
-for _host in ("calures.org", "www.calures.org", "bnc.calures.org"):
+for _host in ("calures.org", "www.calures.org", "bncalures.org"):
     _register_host(_host)
 
 
@@ -345,6 +345,10 @@ JAZZMIN_SETTINGS = {
         
         # Configuration
         "catalogue.SiteConfiguration": "fas fa-cogs",
+        "catalogue.PrintOrder": "fas fa-print",
+        "catalogue.PaymentProxy": "fas fa-credit-card",
+        "catalogue.NewsletterSubscription": "fas fa-envelope",
+        "catalogue.NewsletterDelivery": "fas fa-paper-plane",
         
         # Catalogue Principal
         "catalogue.Book": "fas fa-book-open",
@@ -357,7 +361,6 @@ JAZZMIN_SETTINGS = {
         "catalogue.PodcastProxy": "fas fa-microphone",
         
         # Gestion
-        "catalogue.Payment": "fas fa-credit-card",
         "catalogue.MerchantAccountProxy": "fas fa-university",
         "catalogue.EventProxy": "fas fa-calendar-alt",
         "catalogue.ReadingSession": "fas fa-chart-pie",
@@ -366,10 +369,15 @@ JAZZMIN_SETTINGS = {
     
     # ✅ Ordre LOGIQUE (Pertinence)
     "order_with_respect_to": [
-        # 1. Configuration (Le plus important pour personnaliser)
+        # 1. Priorités opérationnelles et coordonnées légales
         "catalogue.SiteConfiguration",
+        "catalogue.PrintOrder",
+        "catalogue.PaymentProxy",
+        "catalogue.NewsletterSubscription",
+        "catalogue.NewsletterDelivery",
         
-        # 2. Le Catalogue (Cœur du métier)
+        # 2. Utilisateurs et catalogue
+        "users.CustomUser",
         "catalogue.Book",
         "catalogue.Author",
         "catalogue.Category",
@@ -379,12 +387,10 @@ JAZZMIN_SETTINGS = {
         "catalogue.VideoProxy",
         "catalogue.PodcastProxy",
         
-        # 4. Utilisateurs & Clients
-        "users.CustomUser",
+        # 4. Activité des utilisateurs
         "catalogue.ReadingSession",
         
-        # 5. Finances & Gestion
-        "catalogue.Payment",
+        # 5. Finances et gestion
         "catalogue.MerchantAccountProxy",
         "catalogue.EventProxy",
         "catalogue.Library",
@@ -418,7 +424,14 @@ JAZZMIN_SETTINGS = {
     
     "default_icon_parents": "fas fa-folder",
     "default_icon_children": "fas fa-circle",
-    "search_model": ["catalogue.Book", "users.CustomUser", "catalogue.Author"],
+    "search_model": [
+        "catalogue.Book",
+        "users.CustomUser",
+        "catalogue.Author",
+        "catalogue.PrintOrder",
+        "catalogue.PaymentProxy",
+        "catalogue.NewsletterSubscription",
+    ],
 }
 
 # ✅ Design Professionnel (Thème sombre/bleu "Enterprise")
@@ -595,8 +608,9 @@ ORANGE_MONEY_API_SECRET = os.getenv('ORANGE_MONEY_API_SECRET', '')
 
 # Payment Configuration
 SITE_URL = os.getenv('SITE_URL', 'http://localhost:8000')
-PLATFORM_DOMAIN = os.getenv('PLATFORM_DOMAIN', 'calures.com')
-CONTACT_EMAIL = os.getenv('CONTACT_EMAIL', 'contact@calures.com')
+PLATFORM_DOMAIN = os.getenv('PLATFORM_DOMAIN', 'bncalures.org')
+CONTACT_EMAIL = os.getenv('CONTACT_EMAIL', 'calureseditions@gmail.com')
+ADMIN_NOTIFICATION_EMAIL = os.getenv('ADMIN_NOTIFICATION_EMAIL', 'calureseditions@gmail.com')
 # Prix livre audio = prix du livre numérique × ce pourcentage (100 = même prix)
 AUDIOBOOK_PRICE_PERCENT = int(os.getenv('AUDIOBOOK_PRICE_PERCENT', '100'))
 DEFAULT_CURRENCY = 'CDF'  # Francs Congolais

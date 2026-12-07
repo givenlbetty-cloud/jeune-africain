@@ -24,19 +24,19 @@
 <section class="legal-hero">
     <div class="container">
         <h1>Politique de Confidentialité</h1>
-        <p>Dernière mise à jour : juin 2026</p>
+        <p>Dernière mise à jour : novembre 2026</p>
     </div>
 </section>
 
 <div class="legal-content">
     <h2>1. Introduction</h2>
-    <p>Calures Éditions s'engage à protéger la vie privée de ses utilisateurs. La présente politique décrit les données personnelles collectées, leur utilisation et les droits dont vous disposez.</p>
+    <p>{{ platform_legal_name }}, dont le siège est situé à {{ legal_registered_office }}, s'engage à protéger la vie privée des utilisateurs de Bibliothèque Numérique Calures. La présente politique décrit les données personnelles collectées, leur utilisation et les droits dont vous disposez.</p>
     {% include 'legal/_platform_description.html' %}
 
     <h2>2. Données collectées</h2>
     <p>Nous collectons les données suivantes :</p>
     <ul>
-        <li><strong>Données d'inscription :</strong> nom, prénom, adresse e-mail, mot de passe (chiffré)</li>
+        <li><strong>Données d'inscription :</strong> nom, prénom, adresse e-mail et mot de passe (stocké sous forme hachée)</li>
         <li><strong>Données de profil :</strong> photo de profil, préférences de lecture</li>
         <li><strong>Données de transaction :</strong> historique d'achats, méthode de paiement (traitée par Moneroo)</li>
         <li><strong>Données de navigation :</strong> pages visitées, livres consultés, durée de lecture</li>
@@ -65,10 +65,10 @@
     </ul>
 
     <h2>5. Sécurité des données</h2>
-    <p>Nous mettons en œuvre des mesures techniques et organisationnelles appropriées pour protéger vos données : chiffrement SSL/TLS, mots de passe hashés, accès restreint aux données, sauvegardes régulières.</p>
+    <p>Nous appliquons des mesures de sécurité adaptées à la protection des données. Les mots de passe sont stockés sous forme hachée et l'accès aux données est limité aux personnes autorisées.</p>
 
     <h2>6. Conservation des données</h2>
-    <p>Vos données sont conservées tant que votre compte est actif. En cas de suppression de compte, vos données personnelles sont effacées dans un délai de 30 jours, sauf obligation légale de conservation.</p>
+    <p>{{ privacy_retention_policy }}</p>
 
     <h2>7. Vos droits</h2>
     <p>Conformément à la législation applicable, vous disposez des droits suivants :</p>
@@ -79,7 +79,7 @@
         <li><strong>Droit de portabilité :</strong> recevoir vos données dans un format structuré</li>
         <li><strong>Droit d'opposition :</strong> vous opposer au traitement de vos données, y compris la newsletter</li>
     </ul>
-    <p>Pour exercer ces droits, contactez-nous à : <strong>{{ contact_email }}</strong></p>
+    <p>Le responsable du traitement est {{ platform_legal_name }}, établi à {{ legal_registered_office }}. Pour exercer vos droits, contactez-nous à : <strong>{{ contact_email }}</strong></p>
 
     <h2>8. Cookies</h2>
     <p>La Plateforme utilise des cookies essentiels au fonctionnement (session, CSRF, préférences de langue). Aucun cookie publicitaire ou de tracking tiers n'est utilisé.</p>

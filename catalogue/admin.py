@@ -220,7 +220,7 @@ class BookAdmin(admin.ModelAdmin):
         """Affiche le prix avec couleur."""
         if obj.is_paid:
             return format_html(
-                '<span style="color: green; font-weight: bold;">{} FC</span>',
+                '<span style="color: green; font-weight: bold;">{} CDF</span>',
                 obj.price
             )
         return mark_safe('<span style="color: blue;">GRATUIT</span>')
@@ -562,7 +562,7 @@ class PaymentAdmin(admin.ModelAdmin):
     book_title.short_description = "Livre"
     
     def amount_display(self, obj):
-        return format_html('<strong>{} FC</strong>', obj.amount)
+        return format_html('<strong>{} {}</strong>', obj.amount, obj.currency)
     amount_display.short_description = "Montant"
     
     def status_badge(self, obj):
@@ -666,12 +666,28 @@ class EventAdmin(admin.ModelAdmin):
 
 admin.site.site_header = "📚 Bibliothèque Numérique Calures"
 admin.site.site_title = "Admin BNC"
-admin.site.index_title = "Gestion de la bibliothèque"
+admin.site.index_title = "Commandes, paiements et newsletter"
 
 @admin.register(SiteConfiguration)
 class SiteConfigurationAdmin(admin.ModelAdmin):
-    list_display = ('site_name', 'home_title')
+    list_display = ('legal_entity_name', 'public_contact_email', 'site_name')
     fieldsets = (
+        ('Identité légale et contacts', {
+            'fields': (
+                'legal_entity_name',
+                'legal_entity_form',
+                'registered_office',
+                'registration_numbers',
+                'privacy_retention_policy',
+                'publication_director',
+                'public_contact_email',
+                'admin_notification_email',
+            ),
+            'description': (
+                "Coordonnées affichées dans les pages légales et adresse recevant "
+                "les alertes administratives. Les références non confirmées peuvent rester vides."
+            ),
+        }),
         ('Identité du site', {
             'fields': ('site_name', 'logo', 'pwa_logo'),
             'description': "Gérez le nom du site, le logo visible et le logo utilisé pour l'application PWA."

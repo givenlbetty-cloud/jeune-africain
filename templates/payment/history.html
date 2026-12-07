@@ -12,7 +12,13 @@
             <div class="card bg-light">
                 <div class="card-body text-center">
                     <h5 class="card-title">Total dépensé</h5>
-                    <h3 class="text-primary">{{ total_spent }} FC</h3>
+                    <h3 class="text-primary">
+                        {% for total in total_spent_by_currency %}
+                            {{ total.amount }} {{ total.currency }}{% if not forloop.last %} · {% endif %}
+                        {% empty %}
+                            0 CDF
+                        {% endfor %}
+                    </h3>
                 </div>
             </div>
         </div>

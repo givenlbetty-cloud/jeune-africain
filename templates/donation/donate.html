@@ -109,7 +109,7 @@
 
                         <!-- Montant -->
                         <div class="mb-3">
-                            <label for="montant" class="form-label fw-bold">Montant (FC) *</label>
+                            <label for="montant" class="form-label fw-bold">Montant (CDF) *</label>
                             <input type="number" class="form-control form-control-lg text-center" id="montant" name="montant"
                                    placeholder="5000" min="100" step="100" required
                                    value="{{ form_data.montant|default:'' }}">
@@ -117,10 +117,10 @@
 
                         <!-- Suggested amounts -->
                         <div class="d-flex justify-content-center gap-2 mb-4">
-                            <button type="button" class="btn btn-sm btn-outline-secondary don-suggested-btn" onclick="setAmount(1000)">1 000 FC</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary don-suggested-btn" onclick="setAmount(5000)">5 000 FC</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary don-suggested-btn" onclick="setAmount(10000)">10 000 FC</button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary don-suggested-btn" onclick="setAmount(50000)">50 000 FC</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary don-suggested-btn" onclick="setAmount(1000)">1 000 CDF</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary don-suggested-btn" onclick="setAmount(5000)">5 000 CDF</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary don-suggested-btn" onclick="setAmount(10000)">10 000 CDF</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary don-suggested-btn" onclick="setAmount(50000)">50 000 CDF</button>
                         </div>
 
                         <!-- Message -->

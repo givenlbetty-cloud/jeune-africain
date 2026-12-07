@@ -86,7 +86,7 @@ def initiate_moneroo_payment(request):
     try:
         # Extract request data
         amount = request.POST.get('amount')
-        currency = request.POST.get('currency', 'USD')
+        currency = request.POST.get('currency') or getattr(django_settings, 'MONEROO_CURRENCY', 'CDF')
         payment_method = request.POST.get('payment_method', 'mobile_money')
         reference = request.POST.get('reference')
         book_id = request.POST.get('book_id')
@@ -398,7 +398,7 @@ BNC Library Team
     send_mail(
         subject,
         message,
-        'noreply@bnc-library.com',
+        django_settings.DEFAULT_FROM_EMAIL,
         [payment.user.email],
         fail_silently=True
     )
@@ -424,7 +424,7 @@ BNC Library Team
     send_mail(
         subject,
         message,
-        'noreply@bnc-library.com',
+        django_settings.DEFAULT_FROM_EMAIL,
         [payment.user.email],
         fail_silently=True
     )

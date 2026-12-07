@@ -124,12 +124,19 @@ def payment_history_view(request):
     payments = Payment.objects.filter(user=request.user).order_by('-created_at')
     
     # Statistiques
-    total_spent = sum(p.amount for p in payments.filter(status='COMPLETED'))
+    totals_by_currency = {}
+    for payment in payments.filter(status__iexact='completed'):
+        currency = payment.currency.upper()
+        totals_by_currency[currency] = totals_by_currency.get(currency, 0) + payment.amount
+    total_spent_by_currency = [
+        {"currency": currency, "amount": amount}
+        for currency, amount in sorted(totals_by_currency.items())
+    ]
     books_owned = payments.filter(status='COMPLETED').values('book').distinct().count()
     
     context = {
         'payments': payments,
-        'total_spent': total_spent,
+        'total_spent_by_currency': total_spent_by_currency,
         'books_owned': books_owned,
     }
     

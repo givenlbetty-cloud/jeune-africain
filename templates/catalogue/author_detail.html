@@ -146,7 +146,7 @@
           <img src="{{ book.cover.url }}" alt="{{ book.title }}">
         {% endif %}
         <span class="author-book-price">
-          {% if book.is_paid %}{{ book.get_final_price|floatformat:0 }} FC{% else %}GRATUIT{% endif %}
+          {% if book.is_paid %}{{ book.get_final_price|floatformat:0 }} CDF{% else %}GRATUIT{% endif %}
         </span>
       </div>
       <div class="author-book-body">

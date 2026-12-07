@@ -12,6 +12,7 @@ from django.dispatch import receiver
 from django.contrib.auth import get_user_model
 from allauth.socialaccount.models import SocialAccount
 from users.email_notifications import EmailNotificationService
+from catalogue.notifications import send_admin_notification
 import logging
 
 logger = logging.getLogger(__name__)
@@ -31,6 +32,16 @@ def send_welcome_email_on_user_creation(sender, instance, created, **kwargs):
             logger.info(f"Welcome email queued for user {instance.id}")
         except Exception as e:
             logger.error(f"Error sending welcome email: {str(e)}")
+
+        try:
+            send_admin_notification(
+                "Nouvelle inscription sur la Bibliothèque Numérique Calures",
+                f"Nom : {instance.get_full_name() or 'Non renseigné'}\n"
+                f"E-mail : {instance.email}\n"
+                f"Date : {instance.date_joined:%Y-%m-%d %H:%M}",
+            )
+        except Exception as e:
+            logger.exception("Error notifying the admin about new user %s", instance.pk)
 
 
 @receiver(post_save, sender=SocialAccount)
