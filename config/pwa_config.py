@@ -126,7 +126,7 @@ def manifest_view(request):
     manifest = {
         'name': 'Bibliothèque Numérique Calures',
         'short_name': 'BN Calures',
-        'description': 'Maison d’édition numérique et papier de Calures Éditions — publications, lecture en ligne et hors-ligne',
+        'description': 'Maison d’édition numérique et papier multisupport de Calures Éditions — publications, lecture en ligne et hors-ligne',
         'id': '/fr/',
         'start_url': '/fr/',
         'scope': '/',
