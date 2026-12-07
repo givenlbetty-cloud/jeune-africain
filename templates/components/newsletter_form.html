@@ -1,10 +1,82 @@
-<section class="newsletter-block" id="newsletter" style="margin: 1rem 0 1.25rem; padding: 1.1rem 1rem; border-radius: 14px; background: linear-gradient(135deg, #1B2A4A, #2D4470); color: #fff; text-align: center;">
-    <h2 style="font-size: 1rem; font-weight: 800; margin-bottom: 0.35rem;"><i class="fas fa-envelope-open-text"></i> Newsletter Calures</h2>
-    <p style="font-size: 0.82rem; opacity: 0.92; margin-bottom: 0.85rem;">Inscrivez-vous pour recevoir nos nouveaux articles et actualités par e-mail.</p>
-    <form method="post" action="{% url 'catalogue:newsletter_subscribe' %}" class="d-flex flex-column flex-sm-row gap-2 justify-content-center align-items-stretch" style="max-width: 420px; margin: 0 auto;">
+<section class="newsletter-block" id="newsletter" data-newsletter-dismissible>
+    <button type="button" class="newsletter-block-dismiss" aria-label="Masquer la newsletter" title="Masquer pour 30 jours">
+        <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
+    <h2><i class="fas fa-envelope-open-text"></i> Newsletter Calures</h2>
+    <p>Inscrivez-vous pour recevoir nos nouveaux articles et actualités par e-mail.</p>
+    <form method="post" action="{% url 'catalogue:newsletter_subscribe' %}" class="d-flex flex-column flex-sm-row gap-2 justify-content-center align-items-stretch newsletter-block-form">
         {% csrf_token %}
-        <input type="email" name="email" required placeholder="Votre e-mail" class="form-control form-control-sm" style="border-radius: 8px;">
-        <button type="submit" class="btn btn-sm" style="background: #E63946; color: #fff; font-weight: 700; border-radius: 8px; white-space: nowrap;">S'abonner</button>
+        <input type="email" name="email" required placeholder="Votre e-mail" class="form-control form-control-sm" aria-label="E-mail newsletter">
+        <button type="submit" class="btn btn-sm newsletter-block-submit">S'abonner</button>
     </form>
-    <small style="display:block;margin-top:0.6rem;font-size:0.7rem;opacity:0.8;">En vous inscrivant, vous acceptez de recevoir nos actualités. Désabonnement possible à tout moment.</small>
+    <small>En vous inscrivant, vous acceptez de recevoir nos actualités. Désabonnement possible à tout moment.</small>
 </section>
+
+<style>
+    .newsletter-block {
+        position: relative;
+        margin: 1rem 0 1.25rem;
+        padding: 1.1rem 2.25rem 1.1rem 1rem;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #1B2A4A, #2D4470);
+        color: #fff;
+        text-align: center;
+    }
+    .newsletter-block[hidden] {
+        display: none !important;
+    }
+    .newsletter-block h2 {
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 0.35rem;
+        color: #fff;
+    }
+    .newsletter-block p {
+        font-size: 0.82rem;
+        opacity: 0.92;
+        margin-bottom: 0.85rem;
+        color: rgba(255, 255, 255, 0.95);
+    }
+    .newsletter-block-form {
+        max-width: 420px;
+        margin: 0 auto;
+    }
+    .newsletter-block-submit {
+        background: #E63946;
+        color: #fff;
+        font-weight: 700;
+        border-radius: 8px;
+        white-space: nowrap;
+        border: none;
+    }
+    .newsletter-block-submit:hover {
+        background: #C1121F;
+        color: #fff;
+    }
+    .newsletter-block small {
+        display: block;
+        margin-top: 0.6rem;
+        font-size: 0.7rem;
+        opacity: 0.85;
+        color: rgba(255, 255, 255, 0.9);
+    }
+    .newsletter-block-dismiss {
+        position: absolute;
+        top: 0.55rem;
+        right: 0.55rem;
+        width: 1.7rem;
+        height: 1.7rem;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+    .newsletter-block-dismiss:hover {
+        background: rgba(255, 255, 255, 0.28);
+    }
+</style>

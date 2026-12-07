@@ -3,21 +3,21 @@
 
 <div id="pwa-install-card" class="pwa-install-card" style="display: none;">
     <div class="container-fluid">
-        <div class="alert alert-info mb-0 d-flex align-items-center justify-content-between">
+        <div class="alert mb-0 d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div class="d-flex align-items-center flex-grow-1">
-                <i class="fas fa-download me-3" style="font-size: 1.5rem;"></i>
+                <i class="fas fa-download me-3 pwa-install-icon" aria-hidden="true"></i>
                 <div>
-                    <strong>Installer Bibliothèque Numérique Calures</strong>
-                    <p class="mb-0 small text-secondary">
+                    <strong class="pwa-install-title">Installer BNC</strong>
+                    <p class="mb-0 small pwa-install-help">
                         Installez Bibliothèque Numérique Calures sur mobile ou PC pour une ouverture rapide et l’usage hors-ligne.
                     </p>
                 </div>
             </div>
-            <div class="ms-3">
-                <button type="button" id="pwa-install-button" class="btn btn-sm btn-primary">
+            <div class="ms-md-3 d-flex align-items-center gap-2">
+                <button type="button" id="pwa-install-button" class="btn btn-sm pwa-install-cta">
                     <i class="fas fa-arrow-down me-2"></i>Installer
                 </button>
-                <button type="button" class="btn-close ms-2" id="pwa-install-dismiss" aria-label="Fermer"></button>
+                <button type="button" class="btn-close pwa-install-close" id="pwa-install-dismiss" aria-label="Fermer"></button>
             </div>
         </div>
     </div>
@@ -25,52 +25,72 @@
 
 <style>
     .pwa-install-card {
-        background-color: var(--primary-color);
-        color: white;
+        background: #1B2A4A;
+        color: #ffffff;
         position: relative;
         overflow: hidden;
-        /* Clean look */
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18);
     }
 
-    /* Animation removed for cleaner look */
-    
     .pwa-install-card .alert {
-        background: transparent;
+        background: transparent !important;
         border: none;
-        color: white;
+        color: #ffffff !important;
+        padding: 0.75rem 0.35rem;
     }
-    
+
+    .pwa-install-icon {
+        font-size: 1.35rem;
+        color: #ffffff;
+        flex-shrink: 0;
+    }
+
+    .pwa-install-title {
+        color: #ffffff;
+        font-weight: 800;
+        display: block;
+        line-height: 1.2;
+    }
+
+    .pwa-install-help,
     .pwa-install-card .text-secondary {
-        color: rgba(255, 255, 255, 0.8) !important;
+        color: rgba(255, 255, 255, 0.92) !important;
+        opacity: 1 !important;
     }
-    
-    .pwa-install-card .btn-close {
-        filter: brightness(0) invert(1);
-    }
-    
-    .pwa-install-card .btn-primary {
-        background: white;
-        color: var(--primary-color);
-        border: none;
+
+    .pwa-install-cta,
+    .pwa-install-card .btn-primary,
+    #pwa-install-button {
+        background: #E63946 !important;
+        color: #ffffff !important;
+        border: 1px solid #E63946 !important;
         font-weight: 700;
-    }
-    
-    .pwa-install-card .btn-primary:hover {
-        background: rgba(255,255,255,0.9);
+        box-shadow: 0 2px 8px rgba(230, 57, 70, 0.35);
     }
 
-    .pwa-install-card .alert {
-        border: none;
-        background: rgba(255, 255, 255, 0.1) !important;
-        color: white !important;
+    .pwa-install-cta:hover,
+    .pwa-install-card .btn-primary:hover,
+    #pwa-install-button:hover {
+        background: #C1121F !important;
+        border-color: #C1121F !important;
+        color: #ffffff !important;
     }
 
-    .pwa-install-card .text-secondary {
-        color: rgba(255, 255, 255, 0.8) !important;
-    }
-
+    .pwa-install-close,
     .pwa-install-card .btn-close {
-        filter: brightness(1.5);
+        filter: invert(1) grayscale(100%) brightness(200%);
+        opacity: 0.95;
+    }
+
+    .pwa-install-close:hover,
+    .pwa-install-card .btn-close:hover {
+        opacity: 1;
+    }
+
+    [data-bs-theme="light"] .pwa-install-card,
+    html[data-bs-theme="light"] .pwa-install-card {
+        background: #1B2A4A;
+        color: #ffffff;
     }
 
     /* PWA Status Indicator */
@@ -102,7 +122,7 @@
     }
 
     .pwa-status-badge.installed {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #1B2A4A 0%, #E63946 100%);
         color: white;
     }
 
@@ -128,7 +148,6 @@
         }
     }
 
-    /* Dark mode support */
     @media (prefers-color-scheme: dark) {
         .pwa-status-badge {
             background: #2d2d2d;
@@ -197,8 +216,6 @@
             } else {
                 this.statusDot?.classList.remove('offline');
             }
-
-            console.log('[PWA] Status updated:', status);
         }
 
         markAsInstalled() {

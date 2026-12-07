@@ -75,7 +75,7 @@ class PWAInstallManager {
     showInstallPrompt() {
         const installButton = document.getElementById('pwa-install-button');
         const installCard = document.getElementById('pwa-install-card');
-        const helperText = installCard?.querySelector('.text-secondary');
+        const helperText = installCard?.querySelector('.pwa-install-help, .text-secondary');
 
         if (installButton && installCard && !this.installPromptShown) {
             this.installPromptShown = true;
@@ -148,7 +148,7 @@ class PWAInstallManager {
     showManualInstallHelp() {
         const installButton = document.getElementById('pwa-install-button');
         const installCard = document.getElementById('pwa-install-card');
-        const helperText = installCard?.querySelector('.text-secondary');
+        const helperText = installCard?.querySelector('.pwa-install-help, .text-secondary');
         if (!installButton || !installCard) return;
         if (this.isRunningStandalone()) return;
 
